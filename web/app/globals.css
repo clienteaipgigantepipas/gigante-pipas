@@ -38,6 +38,16 @@ img{max-width:100%;display:block}
 .capa-arte{display:block;width:100%;background:var(--fundo)}
 .capa-arte img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:center;
   max-height:calc(100svh - clamp(76px,8.4vw,128px))}
+/* capa com GIF: folha de quadros animada por CSS, mesma caixa 16:9 da imagem parada */
+.capa-arte.com-folha{position:relative;overflow:hidden;aspect-ratio:16/9;
+  max-height:calc(100svh - clamp(76px,8.4vw,128px))}
+.capa-arte .capa-camada{position:absolute;inset:0;width:100%;height:100%;max-height:none;aspect-ratio:auto;
+  object-fit:cover;object-position:center;display:block}
+.capa-arte .so-celular{display:none}
+@media (max-width:760px){
+  .capa-arte .so-pc{display:none}
+  .capa-arte .so-celular{display:block}
+}
 .capa .texto{padding:clamp(1.6rem,5vw,3rem) 0 clamp(1.6rem,4vw,2.5rem);max-width:40rem}
 .capa h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.05;margin:0 0 .7rem;letter-spacing:-.02em}
 .capa p{font-size:clamp(1rem,2.4vw,1.2rem);color:#d6dae1;margin:0 0 1.6rem}

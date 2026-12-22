@@ -61,7 +61,7 @@ app.use('/admin', express.static(path.join(__dirname, '..', 'public', 'admin')))
 app.use((err, _req, res, _next) => {
   console.error(err);
   if (err?.code === 'LIMIT_FILE_SIZE') {
-    return res.status(413).json({ erro: 'Imagem grande demais (máximo 12 MB).' });
+    return res.status(413).json({ erro: 'Imagem grande demais (máximo 33 MB).' });
   }
   if (err?.type === 'entity.parse.failed') {
     return res.status(400).json({ erro: 'Dados inválidos.' });
