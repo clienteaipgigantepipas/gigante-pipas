@@ -5,8 +5,8 @@ const MODELO = process.env.GROQ_MODEL || 'llama-3.3-70b-versatile';
 
 // muda sozinho se a Groq desativar o MODELO (ver modeloDisponivel)
 let modeloAtual = MODELO;
-// preferidos, na ordem, caso o configurado deixe de existir
-const RESERVAS = ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'llama-3.1-8b-instant'];
+// preferidos, na ordem, caso o configurado deixe de existir (os menores gastam menos do plano gratuito)
+const RESERVAS = ['llama-3.3-70b-versatile', 'openai/gpt-oss-20b', 'llama-3.1-8b-instant', 'openai/gpt-oss-120b'];
 
 const detalhe = (e) => e?.error?.error?.message || e?.error?.message || e?.message || String(e);
 const erroDeModelo = (e) =>
@@ -35,6 +35,19 @@ async function modeloDisponivel(evitar) {
     console.error('[ia] não consegui listar os modelos:', detalhe(e));
     return null;
   }
+}
+
+/** JSON puro, ou o primeiro {...} dentro do texto (com ou sem ```json). */
+function lerJson(texto) {
+  const t = String(texto ?? '').trim();
+  for (const tentativa of [t, t.match(/\{[\s\S]*\}/)?.[0]]) {
+    if (!tentativa) continue;
+    try {
+      const v = JSON.parse(tentativa);
+      if (v && typeof v === 'object') return v;
+    } catch { /* tenta a próxima */ }
+  }
+  return null;
 }
 
 let cliente = null;
@@ -82,26 +95,51 @@ export async function otimizarTexto({ nome, categoria, rascunho, preco_centavos 
     throw Object.assign(new Error('IA não configurada: falta GROQ_API_KEY nas variáveis do Railway.'), { status: 503 });
   }
 
-  const pedir = (model) =>
+  const mensagens = [
+    { role: 'system', content: montarSistema(ia) },
+    {
+      role: 'user',
+      content: `Produto: ${nome}\nCategoria: ${categoria}\n${preco}\nRascunho do lojista: ${rascunho}`,
+    },
+  ];
+  // Plano gratuito da Groq: max_tokens conta no limite por minuto, então começa baixo.
+  // Modelos que "pensam" (gpt-oss, qwen...) gastam tokens raciocinando antes do JSON,
+  // por isso pedem raciocínio curto e um pouco mais de folga. Só se a resposta vier
+  // cortada (ou o JSON quebrar) é que tenta UMA vez com o limite maior.
+  const pensa = (model) => /gpt-oss|qwen|deepseek|r1/i.test(model);
+  const limites = (model) => (pensa(model) ? [700, 1400] : [450, 800]);
+  const pedir = (model, max_tokens, jsonEstrito) =>
     groq().chat.completions.create({
       model,
       temperature: temperatura,
-      max_tokens: 500,
-      response_format: { type: 'json_object' },
-      messages: [
-        { role: 'system', content: montarSistema(ia) },
-        {
-          role: 'user',
-          content: `Produto: ${nome}\nCategoria: ${categoria}\n${preco}\nRascunho do lojista: ${rascunho}`,
-        },
-      ],
+      max_tokens,
+      ...(/gpt-oss/i.test(model) ? { reasoning_effort: 'low' } : {}),
+      ...(jsonEstrito ? { response_format: { type: 'json_object' } } : {}),
+      messages: mensagens,
     });
+  const pedirComFolga = async (model) => {
+    const [baixo, alto] = limites(model);
+    let r;
+    try {
+      r = await pedir(model, baixo, true);
+    } catch (e) {
+      // o modo JSON estrito da Groq recusou (em geral resposta cortada): mais folga, sem o modo estrito
+      if (!(e?.status === 400 && /json/i.test(detalhe(e)))) throw e;
+      console.error(`[ia] "${model}" falhou no JSON com ${baixo} tokens (${detalhe(e)}), tentando com ${alto}`);
+      return pedir(model, alto, false);
+    }
+    if (r.choices?.[0]?.finish_reason === 'length' && !lerJson(r.choices?.[0]?.message?.content)) {
+      console.error(`[ia] "${model}" cortou a resposta em ${baixo} tokens, tentando com ${alto}`);
+      return pedir(model, alto, true);
+    }
+    return r;
+  };
 
   let resposta;
   let usado = modeloAtual;
   try {
     try {
-      resposta = await pedir(usado);
+      resposta = await pedirComFolga(usado);
     } catch (e) {
       if (!erroDeModelo(e)) throw e;
       // modelo desativado ou inexistente na Groq: escolhe outro disponível e tenta de novo
@@ -109,22 +147,21 @@ export async function otimizarTexto({ nome, categoria, rascunho, preco_centavos 
       const outro = await modeloDisponivel(usado);
       if (!outro) throw e;
       usado = outro;
-      resposta = await pedir(usado);
+      console.error(`[ia] tentando o modelo "${usado}"`);
+      resposta = await pedirComFolga(usado);
       modeloAtual = usado;
       console.error(`[ia] usando o modelo "${usado}". Para fixar, defina GROQ_MODEL=${usado} no Railway.`);
     }
   } catch (e) {
-    console.error('[ia] falhou:', e?.status, detalhe(e));
+    console.error('[ia] falhou com', `"${usado}":`, e?.status, detalhe(e));
     const erro = new Error(mensagemDeErro(e));
     erro.status = 502;
     throw erro;
   }
 
-  const bruto = resposta.choices?.[0]?.message?.content ?? '{}';
-  let dados;
-  try {
-    dados = JSON.parse(bruto);
-  } catch {
+  const dados = lerJson(resposta.choices?.[0]?.message?.content);
+  if (!dados) {
+    console.error('[ia] resposta fora do formato:', String(resposta.choices?.[0]?.message?.content).slice(0, 300));
     const erro = new Error('A IA devolveu um texto fora do formato. Tente de novo.');
     erro.status = 502;
     throw erro;
