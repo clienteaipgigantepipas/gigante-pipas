@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Painel — Gigante Pipas</title>
+<link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+
+<div id="login" class="tela-login">
+  <form id="form-login" class="cartao-login">
+    <h1>Gigante Pipas</h1>
+    <p class="sub">Painel da loja</p>
+    <label for="senha">Senha</label>
+    <input id="senha" type="password" autocomplete="current-password" required />
+    <button type="submit">Entrar</button>
+    <p id="erro-login" class="erro" hidden></p>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header class="topo">
+    <strong>Gigante Pipas</strong>
+    <nav>
+      <button class="aba ativa" data-aba="produtos">Produtos</button>
+      <button class="aba" data-aba="identidade">Aparência</button>
+      <button class="aba" data-aba="contatos">Contatos</button>
+    </nav>
+    <button id="sair" class="texto">Sair</button>
+  </header>
+
+  <!-- ------------------------------------------------------ PRODUTOS -->
+  <section id="painel-produtos" class="painel">
+    <div class="barra">
+      <h2>Produtos</h2>
+      <button id="novo-produto" class="primario">+ Novo produto</button>
+    </div>
+    <div id="lista-produtos" class="grade"></div>
+  </section>
+
+  <!-- ---------------------------------------------------- IDENTIDADE -->
+  <section id="painel-identidade" class="painel" hidden>
+    <h2>Aparência do site</h2>
+
+    <div class="bloco">
+      <h3>Imagens do site</h3>
+      <p class="dica">Cada espaço tem um tamanho certo. Pode mandar maior: o sistema ajusta sozinho e converte para um formato leve.</p>
+      <div id="slots" class="grade-slots"></div>
+    </div>
+
+    <div class="bloco">
+      <h3>Capa (topo do site)</h3>
+      <label>Selo pequeno acima do título</label>
+      <input data-campo="hero.selo" placeholder="Férias 2027" />
+      <label>Título grande</label>
+      <input data-campo="hero.titulo" />
+      <label>Frase embaixo</label>
+      <input data-campo="hero.subtitulo" />
+      <label>Botão principal (leva ao catálogo)</label>
+      <input data-campo="hero.cta" />
+      <label>Botão secundário (leva ao cadastro)</label>
+      <input data-campo="hero.cta2" />
+      <button class="primario" data-salvar="hero">Salvar capa</button>
+    </div>
+
+    <div class="bloco">
+      <h3>Dados da loja</h3>
+      <label>Nome</label>
+      <input data-campo="loja.nome" />
+      <label>WhatsApp que recebe os pedidos (só números, com 55 e DDD)</label>
+      <input data-campo="loja.whatsapp" data-tipo="digitos" inputmode="numeric" placeholder="5511999999999" />
+      <label>Endereço</label>
+      <input data-campo="loja.endereco" />
+      <label>Horário</label>
+      <input data-campo="loja.horario" />
+      <label>Instagram (só o usuário, sem @)</label>
+      <input data-campo="loja.instagram" />
+      <label>Endereço do site (vai no link da mensagem do WhatsApp)</label>
+      <input data-campo="loja.url_site" type="url" placeholder="https://gigantepipas.com.br" />
+      <label>Aviso no rodapé</label>
+      <textarea data-campo="loja.aviso_rodape" rows="2"></textarea>
+      <button class="primario" data-salvar="loja">Salvar dados</button>
+    </div>
+
+    <div class="bloco">
+      <h3>Textos do site</h3>
+      <label>Título na aba do navegador e no Google</label>
+      <input data-campo="textos.seo_titulo" maxlength="70" />
+      <label>Descrição no Google e ao compartilhar o link</label>
+      <textarea data-campo="textos.seo_descricao" rows="2" maxlength="170"></textarea>
+      <label>Título do catálogo</label>
+      <input data-campo="textos.catalogo_titulo" />
+      <label>Frase abaixo do título do catálogo</label>
+      <input data-campo="textos.catalogo_sub" />
+      <label>Aviso quando não há produtos</label>
+      <input data-campo="textos.catalogo_vazio" />
+      <div class="linha-2">
+        <div><label>Botão no cartão do produto</label><input data-campo="textos.botao_produto" /></div>
+        <div><label>Botão na página do produto</label><input data-campo="textos.botao_produto_pagina" /></div>
+      </div>
+      <label>Botão do topo</label>
+      <input data-campo="textos.botao_cabecalho" />
+      <label>Nota embaixo do botão na página do produto</label>
+      <input data-campo="textos.nota_produto" />
+      <label>Aviso de segurança em produtos da categoria Fogos</label>
+      <textarea data-campo="textos.aviso_fogos" rows="2"></textarea>
+      <button class="primario" data-salvar="textos">Salvar textos</button>
+    </div>
+
+    <div class="bloco">
+      <h3>Mensagem do WhatsApp</h3>
+      <p class="dica">Modelo da mensagem que o cliente manda ao tocar em um produto. Use as marcações
+        <code>{mensagem}</code> <code>{produto}</code> <code>{preco}</code> <code>{categoria}</code> <code>{link}</code>.
+        No WhatsApp, <code>*texto*</code> fica em negrito e <code>_texto_</code> em itálico.</p>
+      <label>Modelo da mensagem do produto</label>
+      <textarea data-campo="whatsapp.modelo_produto" rows="5"></textarea>
+      <label><code>{mensagem}</code> quando o produto não tem mensagem própria</label>
+      <input data-campo="whatsapp.mensagem_padrao" />
+      <label>Mensagem do botão do topo (sem produto)</label>
+      <input data-campo="whatsapp.mensagem_geral" />
+      <label>Prévia com um produto de exemplo</label>
+      <pre id="previa-zap" class="previa-zap"></pre>
+      <button class="primario" data-salvar="whatsapp">Salvar mensagem</button>
+    </div>
+
+    <div class="bloco">
+      <h3>Cores</h3>
+      <div class="cores">
+        <label>Principal <input data-campo="tema.primaria" type="color" /></label>
+        <label>Destaque <input data-campo="tema.secundaria" type="color" /></label>
+        <label>Fundo <input data-campo="tema.fundo" type="color" /></label>
+      </div>
+      <button class="primario" data-salvar="tema">Salvar cores</button>
+    </div>
+
+    <div class="bloco">
+      <h3>Captura de contato (leads)</h3>
+      <label class="inline"><input data-campo="cupom.ativo" type="checkbox" /> Mostrar o formulário de nome + WhatsApp no site</label>
+      <label>Código do cupom (deixe vazio para captar sem cupom)</label>
+      <input data-campo="cupom.codigo" data-tipo="maiusculo" />
+      <label>O que o cliente ganha</label>
+      <input data-campo="cupom.texto" />
+      <label>Título da seção</label>
+      <input data-campo="cupom.titulo" />
+      <label>Chamada</label>
+      <textarea data-campo="cupom.chamada" rows="2"></textarea>
+      <label>Texto do botão</label>
+      <input data-campo="cupom.botao" />
+      <label>Mensagem depois de enviar (com cupom)</label>
+      <input data-campo="cupom.sucesso" />
+      <label>Mensagem depois de enviar (sem cupom)</label>
+      <input data-campo="cupom.sucesso_sem_codigo" />
+      <label>Aviso de consentimento (LGPD)</label>
+      <textarea data-campo="cupom.consentimento" rows="2"></textarea>
+      <button class="primario" data-salvar="cupom">Salvar captura</button>
+    </div>
+
+    <div class="bloco">
+      <h3>IA das descrições</h3>
+      <p class="dica">As regras de não inventar preço, medida ou marca e de segurança com fogos são fixas e valem sempre.</p>
+      <label>Sobre a loja (a IA usa como contexto)</label>
+      <textarea data-campo="ia.contexto" rows="2"></textarea>
+      <label>Instruções extras de tom e estilo</label>
+      <textarea data-campo="ia.instrucoes" rows="3" placeholder="ex: fale de forma animada, cite que entregamos no bairro"></textarea>
+      <label>Criatividade (0 = mais fiel ao rascunho, 1 = mais solto)</label>
+      <input data-campo="ia.temperatura" data-tipo="numero" type="number" min="0" max="1" step="0.1" />
+      <button class="primario" data-salvar="ia">Salvar IA</button>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------ CONTATOS -->
+  <section id="painel-contatos" class="painel" hidden>
+    <div class="barra">
+      <h2>Contatos capturados</h2>
+      <a id="baixar-csv" class="primario" href="/api/admin/leads.csv">Baixar planilha</a>
+    </div>
+    <p class="dica"><span id="total-contatos"></span> Só mande mensagem para quem deixou o contato aqui, e sempre deixe a pessoa pedir para sair da lista.</p>
+    <div id="lista-contatos" class="tabela"></div>
+  </section>
+</div>
+
+<!-- ------------------------------------------------- MODAL DE PRODUTO -->
+<dialog id="modal-produto">
+  <form method="dialog" id="form-produto">
+    <h2 id="modal-titulo">Novo produto</h2>
+
+    <div class="linha-2">
+      <div>
+        <label>Nome do produto</label>
+        <input id="p-nome" required />
+      </div>
+      <div>
+        <label>Categoria</label>
+        <select id="p-categoria">
+          <option value="pipa">Pipa</option>
+          <option value="linha">Linha</option>
+          <option value="carretel">Carretel</option>
+          <option value="fogo">Fogo de artifício</option>
+          <option value="brinquedo">Brinquedo</option>
+          <option value="outro">Outro</option>
+        </select>
+      </div>
+    </div>
+
+    <label>Preço em reais (deixe vazio para "consultar")</label>
+    <input id="p-preco" inputmode="decimal" placeholder="ex: 12,90" />
+
+    <label>Escreva do seu jeito o que é esse produto</label>
+    <textarea id="p-rascunho" rows="3" placeholder="ex: pipa de papel seda média, boa pra criança aprender, vem com vareta"></textarea>
+    <button type="button" id="btn-ia" class="ia">Melhorar o texto com IA</button>
+    <p class="dica">A IA só sugere. Nada vai para o site sem você aprovar na tela abaixo.</p>
+
+    <div id="comparacao" hidden>
+      <div class="linha-2">
+        <div class="caixa">
+          <h4>O que você escreveu</h4>
+          <p id="lado-voce"></p>
+        </div>
+        <div class="caixa sugestao">
+          <h4>Sugestão da IA</h4>
+          <p><strong id="ia-titulo"></strong></p>
+          <p id="ia-descricao"></p>
+          <p class="zap">WhatsApp: <span id="ia-zap"></span></p>
+          <button type="button" id="aceitar-ia" class="primario pequeno">Usar esta versão</button>
+        </div>
+      </div>
+    </div>
+
+    <label>Descrição que vai ao ar</label>
+    <textarea id="p-descricao" rows="3"></textarea>
+
+    <label>Mensagem que o cliente envia no WhatsApp</label>
+    <input id="p-zap" placeholder="Oi! Queria saber sobre a pipa X" />
+
+    <label>Fotos (até 3, 1000 x 1000 px)</label>
+    <input id="p-fotos" type="file" accept="image/*" multiple />
+    <div id="previa-fotos" class="previa"></div>
+
+    <div class="linha-2">
+      <label class="inline"><input id="p-destaque" type="checkbox" /> Destacar na capa</label>
+      <label class="inline"><input id="p-ativo" type="checkbox" checked /> Visível no site</label>
+    </div>
+
+    <p id="erro-produto" class="erro" hidden></p>
+
+    <menu>
+      <button type="button" id="cancelar" class="texto">Cancelar</button>
+      <button type="button" id="salvar-produto" class="primario">Salvar</button>
+    </menu>
+  </form>
+</dialog>
+
+<div id="aviso" class="aviso" hidden></div>
+<script src="admin.js"></script>
+</body>
+</html>

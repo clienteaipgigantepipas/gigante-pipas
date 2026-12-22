@@ -1,0 +1,134 @@
+:root{
+  --primaria:#1c4fd8; --secundaria:#f5c518; --fundo:#0e1116;
+  --cartao:#161b23; --borda:#252c37; --texto:#eef0f3; --fraco:#9aa4b2;
+  --zap:#25d366;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--fundo); color:var(--texto);
+  font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+.container{width:min(1140px,100% - 2rem);margin-inline:auto}
+
+/* cabeçalho */
+.cabecalho{
+  position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);
+  background:color-mix(in srgb,var(--fundo) 88%,transparent);
+  border-bottom:1px solid var(--borda);
+}
+.cabecalho .interno{display:flex;align-items:center;gap:1rem;padding:.7rem 0;justify-content:space-between}
+.marca{display:flex;align-items:center;gap:.6rem;font-weight:800;letter-spacing:-.01em}
+.marca img{height:38px;width:38px;object-fit:contain;border-radius:8px}
+.btn-zap{
+  background:var(--zap);color:#04210f;font-weight:700;padding:.55rem 1rem;
+  border-radius:999px;font-size:.9rem;white-space:nowrap;
+}
+
+/* capa */
+.capa{position:relative;isolation:isolate;min-height:clamp(380px,62vh,560px);display:grid;align-items:end}
+.capa picture,.capa .fundo{position:absolute;inset:0;z-index:-2}
+.capa .fundo img{width:100%;height:100%;object-fit:cover}
+.capa::after{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(180deg,rgba(14,17,22,.35) 0%,rgba(14,17,22,.75) 55%,var(--fundo) 100%);
+}
+.capa .texto{padding:3rem 0 2.5rem;max-width:34rem}
+.capa h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.05;margin:0 0 .7rem;letter-spacing:-.02em}
+.capa p{font-size:clamp(1rem,2.4vw,1.2rem);color:#d6dae1;margin:0 0 1.6rem}
+.selo{
+  display:inline-block;background:var(--secundaria);color:#1a1300;font-weight:800;
+  font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;padding:.3rem .7rem;
+  border-radius:999px;margin-bottom:1rem;
+}
+.botoes{display:flex;gap:.7rem;flex-wrap:wrap}
+.btn{padding:.8rem 1.4rem;border-radius:999px;font-weight:700;font-size:.95rem;border:1px solid transparent}
+.btn.principal{background:var(--primaria);color:#fff}
+.btn.contorno{border-color:var(--borda);background:color-mix(in srgb,var(--cartao) 70%,transparent)}
+
+/* filtros */
+.filtros{display:flex;gap:.5rem;overflow-x:auto;padding:1.4rem 0 .4rem;scrollbar-width:none}
+.filtros::-webkit-scrollbar{display:none}
+.filtro{
+  padding:.45rem .95rem;border-radius:999px;border:1px solid var(--borda);
+  background:var(--cartao);color:var(--fraco);font-size:.88rem;white-space:nowrap;cursor:pointer;
+  font-family:inherit;
+}
+.filtro[aria-pressed="true"]{background:var(--texto);color:var(--fundo);border-color:var(--texto);font-weight:600}
+
+/* grade de produtos */
+.secao{padding:2rem 0 3rem}
+.secao h2{font-size:1.5rem;margin:0 0 .3rem;letter-spacing:-.01em}
+.secao .sub{color:var(--fraco);margin:0 0 1.2rem;font-size:.95rem}
+.produtos{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1rem}
+.produto{
+  background:var(--cartao);border:1px solid var(--borda);border-radius:16px;overflow:hidden;
+  display:flex;flex-direction:column;transition:border-color .15s,transform .15s;
+}
+.produto:hover{border-color:color-mix(in srgb,var(--primaria) 60%,var(--borda));transform:translateY(-2px)}
+.produto .foto{aspect-ratio:1;background:#0a0d12;position:relative}
+.produto .foto img{width:100%;height:100%;object-fit:cover}
+.produto .sem-foto{display:grid;place-items:center;color:var(--fraco);font-size:.8rem;height:100%}
+.produto .info{padding:.85rem;display:flex;flex-direction:column;gap:.3rem;flex:1}
+.produto h3{font-size:1rem;margin:0;line-height:1.3}
+.produto .desc{font-size:.84rem;color:var(--fraco);margin:0;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.produto .preco{font-weight:800;font-size:1.05rem;margin-top:auto;padding-top:.4rem}
+.produto .zap{
+  margin:0 .85rem .85rem;background:var(--zap);color:#04210f;text-align:center;
+  padding:.6rem;border-radius:10px;font-weight:700;font-size:.88rem;
+}
+.marca-destaque{position:absolute;top:.6rem;left:.6rem;background:var(--secundaria);color:#1a1300;
+  font-size:.68rem;font-weight:800;padding:.2rem .5rem;border-radius:999px;text-transform:uppercase}
+
+/* captura de contato */
+.cupom{
+  background:linear-gradient(135deg,color-mix(in srgb,var(--primaria) 30%,var(--cartao)),var(--cartao));
+  border:1px solid var(--borda);border-radius:20px;padding:clamp(1.3rem,4vw,2.2rem);margin:1rem 0 3rem;
+}
+.cupom h2{margin:0 0 .4rem;font-size:clamp(1.25rem,3.4vw,1.7rem)}
+.cupom p{color:var(--fraco);margin:0 0 1.2rem;max-width:36rem}
+.cupom form{display:flex;gap:.6rem;flex-wrap:wrap}
+.cupom input{
+  flex:1;min-width:190px;padding:.8rem 1rem;border-radius:12px;border:1px solid var(--borda);
+  background:#0a0d12;color:var(--texto);font:inherit;
+}
+.cupom input:focus{outline:2px solid var(--primaria);outline-offset:1px}
+.cupom button{padding:.8rem 1.5rem;border-radius:12px;border:none;background:var(--secundaria);
+  color:#1a1300;font-weight:800;font:inherit;cursor:pointer}
+.cupom button:disabled{opacity:.6;cursor:wait}
+.cupom .resposta{margin-top:1rem;font-weight:600}
+.cupom .codigo{display:inline-block;background:#0a0d12;border:1px dashed var(--secundaria);
+  color:var(--secundaria);padding:.4rem .9rem;border-radius:10px;font-weight:800;letter-spacing:.12em}
+.escondido{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+
+/* página de produto */
+.produto-pagina{display:grid;grid-template-columns:1.1fr 1fr;gap:2.2rem;padding:2rem 0 3rem;align-items:start}
+.galeria{display:flex;flex-direction:column;gap:.6rem}
+.galeria .principal{border-radius:18px;overflow:hidden;background:#0a0d12;aspect-ratio:1}
+.galeria .principal img{width:100%;height:100%;object-fit:cover}
+.galeria .tiras{display:flex;gap:.6rem}
+.galeria .tiras img{width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid var(--borda)}
+.produto-pagina h1{font-size:clamp(1.5rem,4vw,2.2rem);margin:.3rem 0 .6rem;letter-spacing:-.02em}
+.produto-pagina .preco-grande{font-size:2rem;font-weight:800;margin:.8rem 0}
+.produto-pagina .zap-grande{display:block;background:var(--zap);color:#04210f;text-align:center;
+  padding:1rem;border-radius:14px;font-weight:800;font-size:1.05rem;margin:1.2rem 0 .6rem}
+.aviso-seg{background:#2a1a08;border:1px solid #6b4a12;color:#f0c98a;border-radius:12px;
+  padding:.8rem 1rem;font-size:.85rem;margin-top:1rem}
+.voltar{color:var(--fraco);font-size:.9rem;display:inline-block;padding:1.2rem 0 0}
+
+/* rodapé */
+.rodape{border-top:1px solid var(--borda);padding:2rem 0;color:var(--fraco);font-size:.9rem}
+.rodape .linhas{display:flex;gap:2rem;flex-wrap:wrap;justify-content:space-between}
+.rodape strong{color:var(--texto);display:block;margin-bottom:.3rem}
+
+.vazio{text-align:center;padding:3rem 1rem;color:var(--fraco);border:1px dashed var(--borda);border-radius:16px}
+
+@media (max-width:760px){
+  .produto-pagina{grid-template-columns:1fr;gap:1.4rem}
+  .produtos{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+}
+.cupom .consentimento{font-size:.78rem;margin:.8rem 0 0;opacity:.8}
