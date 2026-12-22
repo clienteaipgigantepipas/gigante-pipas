@@ -6,6 +6,8 @@ import {
 import Tema from '@/components/Tema';
 import Cabecalho from '@/components/Cabecalho';
 import CapturaContato from '@/components/CapturaContato';
+import PopupCaptura from '@/components/PopupCaptura';
+import FundoSite from '@/components/FundoSite';
 import Rodape from '@/components/Rodape';
 
 export const revalidate = 60;
@@ -46,6 +48,7 @@ export default async function Produto({ params }) {
   return (
     <>
       <Tema tema={tema} />
+      <FundoSite imagens={imagens} />
       <Cabecalho loja={loja} imagens={imagens} textos={textos} whatsapp={whatsapp} />
 
       <main className="container">
@@ -98,6 +101,7 @@ export default async function Produto({ params }) {
       </main>
 
       <Rodape loja={loja} />
+      <PopupCaptura cupom={cupom} origem={produto.slug} />
     </>
   );
 }

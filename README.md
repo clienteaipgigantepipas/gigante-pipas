@@ -63,7 +63,7 @@ Chave da IA: https://console.groq.com → **API Keys** → **Create**.
 | Variável | Valor |
 | --- | --- |
 | `DATABASE_URL` | a connection string do Neon |
-| `ADMIN_PASSWORD_HASH` | a linha `$2a$12$...` |
+| `ADMIN_PASSWORD` | a senha do painel, direto (mais simples) **ou** use `ADMIN_PASSWORD_HASH` com a linha `$2a$12$...` |
 | `SESSION_SECRET` | o segredo de 64 caracteres |
 | `GROQ_API_KEY` | a chave do Groq |
 | `NODE_ENV` | `production` |
@@ -108,7 +108,7 @@ o domínio em `CORS_ORIGINS` no Railway e em **Endereço do site** no painel.
 | Site mostra "Site em manutenção" | `NEXT_PUBLIC_API_URL` errado ou API fora do ar. Corrija e faça **Redeploy** no Vercel. |
 | Formulário dá erro de envio | Domínio do site não está em `CORS_ORIGINS`. |
 | "IA não configurada" no painel | Falta `GROQ_API_KEY` no Railway. |
-| Senha do painel não entra | Hash colado incompleto; gere de novo. Após 10 erros, espere 15 min. |
+| Senha do painel não entra | Veja em **Deployments → View Logs** a linha que começa com `Painel:`. Mais fácil: crie `ADMIN_PASSWORD` com a senha. Na tela de login digite a senha, nunca o hash. Após 10 erros, espere 15 min. |
 | Railway falha no healthcheck | `DATABASE_URL` errada; veja **Deployments → Logs**. |
 
 ## O que o painel configura
@@ -148,13 +148,20 @@ O painel mostra a resolução recomendada em cada campo. O sistema redimensiona 
 converte para WebP de qualquer jeito, mas fotografar já na proporção certa evita
 corte indesejado.
 
-| Slot | Resolução | Proporção | Observação |
-| --- | --- | --- | --- |
-| Logo do topo | 512 x 512 | 1:1 | PNG com fundo transparente |
-| Capa (computador) | 1920 x 1080 | 16:9 | assunto no centro, bordas são cortadas |
-| Capa (celular) | 1080 x 1350 | 4:5 | foto própria, não a 16:9 cortada |
-| Faixa de seção | 1920 x 600 | 16:5 | imagem discreta, texto fica por cima |
-| Foto de produto (até 3) | 1000 x 1000 | 1:1 | fundo liso e claro, produto centralizado |
+| Espaço | Resolução ideal | Proporção | GIF animado | Observação |
+| --- | --- | --- | --- | --- |
+| Logo do topo | 512 x 512 | 1:1 | sim (sai 256 x 256) | PNG com fundo transparente |
+| Fundo do cabeçalho | 1920 x 160 | 12:1 | sim (sai 1440 x 120) | textura ou padrão, sem texto; fica escurecido |
+| Capa (computador) | 1920 x 1080 | 16:9 | sim (sai 1280 x 720) | assunto no centro, as bordas são cortadas |
+| Capa (celular) | 1080 x 1350 | 4:5 | sim (sai 720 x 900) | foto própria em pé, não a 16:9 cortada |
+| Faixa do catálogo | 1920 x 600 | 16:5 | sim (sai 1280 x 400) | fica atrás do título do catálogo |
+| Fundo geral (computador) | 1920 x 1080 | 16:9 | sim (sai 1280 x 720) | parado atrás do site todo, escurecido |
+| Fundo geral (celular) | 1080 x 1920 | 9:16 | sim (sai 720 x 1280) | se vazio, usa o do computador cortado |
+| Foto de produto (até 3) | 1000 x 1000 | 1:1 | não (vira o 1º quadro) | fundo liso e claro, produto centralizado |
+
+**GIF animado:** vira WebP animado (bem mais leve que o GIF) e roda em loop infinito. Limites: 12 MB de
+envio, até 200 quadros (cerca de 5 segundos) e 8 MB depois de convertido. O quanto o fundo geral e o
+cabeçalho ficam escurecidos se ajusta no painel, em **Aparência → Cores**.
 
 ## Fluxo da IA
 

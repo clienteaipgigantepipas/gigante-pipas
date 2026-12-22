@@ -1,5 +1,25 @@
+# dependências e build
 node_modules
-.env
-.env.local
 .next
+out
+dist
+
+# segredos: qualquer .env, menos os exemplos sem valores
+.env
+.env.*
+!.env.example
+
+# chaves e certificados
+*.pem
+*.key
+*.p12
+*.pfx
+
+# ferramentas de deploy (guardam ids do projeto)
+.vercel
+.railway
+
+# lixo de sistema e logs
 *.log
+.DS_Store
+Thumbs.db

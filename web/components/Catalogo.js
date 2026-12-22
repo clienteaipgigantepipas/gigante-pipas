@@ -4,7 +4,8 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { imagemCheia, formatarPreco, linkWhatsapp, NOMES_CATEGORIA } from '@/lib/api';
 
-export default function Catalogo({ produtos = [], loja = {}, textos = {}, whatsapp = {} }) {
+export default function Catalogo({ produtos = [], loja = {}, textos = {}, whatsapp = {}, imagens = {} }) {
+  const faixa = imagemCheia(imagens.faixa);
   const [filtro, setFiltro] = useState('todos');
 
   const categorias = useMemo(() => {
@@ -27,8 +28,11 @@ export default function Catalogo({ produtos = [], loja = {}, textos = {}, whatsa
 
   return (
     <section className="container secao" id="catalogo">
-      <h2>{textos.catalogo_titulo || 'O que tem na loja'}</h2>
-      {textos.catalogo_sub ? <p className="sub">{textos.catalogo_sub}</p> : null}
+      <div className={faixa ? 'titulo-catalogo com-faixa' : 'titulo-catalogo'}>
+        {faixa ? <img className="faixa-fundo" src={faixa} alt="" aria-hidden="true" loading="lazy" /> : null}
+        <h2>{textos.catalogo_titulo || 'O que tem na loja'}</h2>
+        {textos.catalogo_sub ? <p className="sub">{textos.catalogo_sub}</p> : null}
+      </div>
 
       <div className="filtros" role="group" aria-label="Filtrar por tipo">
         {categorias.map((c) => (
