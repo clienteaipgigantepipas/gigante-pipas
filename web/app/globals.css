@@ -181,9 +181,10 @@ img{max-width:100%;display:block}
 .folha-animada{container-type:size;overflow:hidden}
 /* celular: logo colado à esquerda e um pouco menor, para o desenho do meio aparecer */
 @media (max-width:760px){
-  .cabecalho .interno{width:calc(100% - 1rem);gap:.5rem}
-  .marca img,.logo-vazio{height:52px}
-  .btn-zap{padding:.6rem .9rem;font-size:.82rem}
+  /* tudo proporcional à largura da tela: no iPhone a 100% fica igual ao que se via com zoom de 85% */
+  .cabecalho .interno{width:calc(100% - 3.5vw);gap:1.75vw;min-height:clamp(56px,16.6vw,110px);padding:1.75vw 0}
+  .marca img,.logo-vazio{height:clamp(40px,11.3vw,76px)}
+  .btn-zap{padding:2.1vw 3.1vw;font-size:clamp(11px,2.9vw,15px)}
 }
 
 /* faixa atrás do título do catálogo */
