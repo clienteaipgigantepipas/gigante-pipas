@@ -45,7 +45,9 @@
 
     <div class="bloco">
       <h3>Imagens do site</h3>
-      <p class="dica">Cada espaço tem um tamanho certo. Pode mandar maior: o sistema ajusta sozinho e converte para um formato leve.</p>
+      <p class="dica">Cada espaço mostra a resolução ideal. Pode mandar maior: o sistema ajusta sozinho e converte para um formato leve.
+        Nos espaços marcados com "aceita GIF animado", o GIF continua animado e roda em loop.
+        O quanto cada fundo fica escurecido você ajusta no bloco <strong>Cores</strong>.</p>
       <div id="slots" class="grade-slots"></div>
     </div>
 
@@ -131,12 +133,22 @@
         <label>Destaque <input data-campo="tema.secundaria" type="color" /></label>
         <label>Fundo <input data-campo="tema.fundo" type="color" /></label>
       </div>
+      <label>Escurecer a imagem de fundo do site: <output id="v-esc-fundo"></output>%</label>
+      <input data-campo="tema.escurecer_fundo" data-tipo="numero" type="range" min="0" max="95" step="5"
+        oninput="document.getElementById('v-esc-fundo').textContent=this.value" />
+      <label>Escurecer a imagem do cabeçalho: <output id="v-esc-cab"></output>%</label>
+      <input data-campo="tema.escurecer_cabecalho" data-tipo="numero" type="range" min="0" max="95" step="5"
+        oninput="document.getElementById('v-esc-cab').textContent=this.value" />
+      <p class="dica">Quanto mais escuro, mais fácil ler o texto por cima. Entre 60% e 80% costuma ficar bom.</p>
       <button class="primario" data-salvar="tema">Salvar cores</button>
     </div>
 
     <div class="bloco">
       <h3>Captura de contato (leads)</h3>
       <label class="inline"><input data-campo="cupom.ativo" type="checkbox" /> Mostrar o formulário de nome + WhatsApp no site</label>
+      <label class="inline"><input data-campo="cupom.popup" type="checkbox" /> Abrir como pop-up assim que o cliente entra no site</label>
+      <label>Segundos até o pop-up abrir (0 = na hora)</label>
+      <input data-campo="cupom.popup_atraso" data-tipo="numero" type="number" min="0" max="60" step="1" />
       <label>Código do cupom (deixe vazio para captar sem cupom)</label>
       <input data-campo="cupom.codigo" data-tipo="maiusculo" />
       <label>O que o cliente ganha</label>

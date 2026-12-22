@@ -31,7 +31,12 @@ function gerarSlug(texto) {
 
 /* ---------------------------------------------------------------- login */
 
-const limiteLogin = rateLimit({ windowMs: 15 * 60 * 1000, max: 10 });
+const limiteLogin = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  skipSuccessfulRequests: true, // só tentativas erradas contam
+  message: { erro: 'Muitas tentativas erradas. Espere 15 minutos e tente de novo.' },
+});
 
 admin.post('/login', limiteLogin, async (req, res, next) => {
   try {
@@ -57,7 +62,7 @@ admin.get('/sessao', exigeAdmin, (_req, res) => res.json({ ok: true }));
 admin.get('/slots', exigeAdmin, (_req, res) => {
   res.json(
     Object.entries(SLOTS).map(([chave, s]) => ({
-      chave, largura: s.w, altura: s.h, recomendado: s.recomendado,
+      chave, largura: s.w, altura: s.h, recomendado: s.recomendado, aceita_gif: !!s.animado,
     })),
   );
 });
@@ -261,7 +266,7 @@ admin.post('/imagens/:slot', exigeAdmin, upload.single('foto'), async (req, res,
     const url = urlDaImagem(img.id, img.hash);
     const atual = await getSetting('imagens', {});
     await setSetting('imagens', { ...atual, [slot]: url });
-    res.json({ ok: true, slot, url });
+    res.json({ ok: true, slot, url, animado: img.animado });
   } catch (e) {
     next(e);
   }

@@ -327,10 +327,16 @@ async function carregarIdentidade() {
     else el.value = v ?? '';
   });
   atualizarPreviaZap();
+  document.querySelectorAll('input[type=range]').forEach((el) => el.dispatchEvent(new Event('input')));
 
   const nomes = {
-    logo: 'Logo do topo', hero: 'Capa (computador)',
-    hero_mobile: 'Capa (celular)', faixa: 'Faixa de seção',
+    logo: 'Logo do topo',
+    cabecalho: 'Fundo do cabeçalho (barra do topo)',
+    hero: 'Capa (computador)',
+    hero_mobile: 'Capa (celular)',
+    faixa: 'Faixa do catálogo',
+    fundo: 'Fundo geral do site (computador)',
+    fundo_mobile: 'Fundo geral do site (celular)',
   };
 
   const area = $('#slots');
@@ -353,7 +359,7 @@ async function carregarIdentidade() {
 
     const tam = document.createElement('div');
     tam.className = 'tam';
-    tam.textContent = `${s.largura} x ${s.altura} px`;
+    tam.textContent = `${s.largura} x ${s.altura} px${s.aceita_gif ? ' · aceita GIF animado' : ''}`;
 
     const rec = document.createElement('p');
     rec.className = 'rec';
@@ -361,17 +367,21 @@ async function carregarIdentidade() {
 
     const entrada = document.createElement('input');
     entrada.type = 'file';
-    entrada.accept = 'image/*';
+    entrada.accept = s.aceita_gif ? 'image/jpeg,image/png,image/webp,image/gif' : 'image/jpeg,image/png,image/webp';
     entrada.onchange = async () => {
       if (!entrada.files[0]) return;
       const dados = new FormData();
       dados.append('foto', entrada.files[0]);
+      entrada.disabled = true;
+      avisar(entrada.files[0].type === 'image/gif' ? 'Convertendo a animação, pode levar alguns segundos...' : 'Enviando...');
       try {
-        await chamar(`/imagens/${s.chave}`, { method: 'POST', body: dados });
-        avisar('Imagem atualizada.');
+        const r = await chamar(`/imagens/${s.chave}`, { method: 'POST', body: dados });
+        avisar(r.animado ? 'Animação salva. Ela roda em loop no site.' : 'Imagem atualizada.');
         carregarIdentidade();
       } catch (e) {
         avisar(e.message, 'ruim');
+        entrada.disabled = false;
+        entrada.value = '';
       }
     };
 

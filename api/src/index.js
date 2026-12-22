@@ -8,6 +8,7 @@ import cookieParser from 'cookie-parser';
 import { q, migrate } from './db.js';
 import { publico } from './routes/publico.js';
 import { admin } from './routes/admin.js';
+import { diagnosticoSenha } from './auth.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -73,7 +74,10 @@ app.use((err, _req, res, _next) => {
 const porta = process.env.PORT || 3333;
 migrate()
   .then(() => {
-    app.listen(porta, () => console.log(`API da Gigante Pipas na porta ${porta}`));
+    app.listen(porta, () => {
+      console.log(`API da Gigante Pipas na porta ${porta}`);
+      console.log(diagnosticoSenha());
+    });
   })
   .catch((e) => {
     console.error('Falha ao preparar o banco:', e);

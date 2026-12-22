@@ -34,12 +34,48 @@ function verificar(token) {
   }
 }
 
-/** Confere a senha do painel contra ADMIN_PASSWORD_HASH (bcrypt). */
+/** Tira aspas, espaços e quebras de linha que costumam vir junto ao colar o hash. */
+function hashLimpo() {
+  return String(process.env.ADMIN_PASSWORD_HASH ?? '').trim().replace(/^["']|["']$/g, '').trim();
+}
+
+const HASH_VALIDO = /^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/;
+
+/** Para o log de inicialização: diz qual senha está valendo, sem revelar nada. */
+export function diagnosticoSenha() {
+  if (process.env.ADMIN_PASSWORD) {
+    return `Painel: usando ADMIN_PASSWORD (${process.env.ADMIN_PASSWORD.trim().length} caracteres).`;
+  }
+  const h = hashLimpo();
+  if (!h) return 'Painel: ATENÇÃO, nenhuma senha definida (ADMIN_PASSWORD ou ADMIN_PASSWORD_HASH).';
+  if (!HASH_VALIDO.test(h)) {
+    return `Painel: ATENÇÃO, ADMIN_PASSWORD_HASH inválido (${h.length} caracteres, o certo são 60 começando com $2a$12$). Cole de novo ou use ADMIN_PASSWORD.`;
+  }
+  return 'Painel: usando ADMIN_PASSWORD_HASH (formato válido).';
+}
+
+function iguais(a, b) {
+  const ha = crypto.createHash('sha256').update(a).digest();
+  const hb = crypto.createHash('sha256').update(b).digest();
+  return crypto.timingSafeEqual(ha, hb);
+}
+
+/**
+ * Confere a senha do painel.
+ * ADMIN_PASSWORD (senha direto) tem prioridade; senão usa ADMIN_PASSWORD_HASH (bcrypt).
+ */
 export async function senhaConfere(senha) {
-  const hash = process.env.ADMIN_PASSWORD_HASH;
-  if (!hash) throw new Error('ADMIN_PASSWORD_HASH não definida. Rode: npm run hash-senha');
-  if (typeof senha !== 'string' || senha.length === 0) return false;
-  return bcrypt.compare(senha, hash);
+  if (typeof senha !== 'string') return false;
+  const digitada = senha.trim(); // teclado de celular às vezes põe espaço no fim
+  if (!digitada) return false;
+
+  const direta = process.env.ADMIN_PASSWORD?.trim();
+  if (direta) return iguais(digitada, direta);
+
+  const hash = hashLimpo();
+  if (!hash) throw new Error('Senha do painel não definida. Configure ADMIN_PASSWORD no Railway.');
+  if (!HASH_VALIDO.test(hash)) return false;
+  return (await bcrypt.compare(digitada, hash)) || (await bcrypt.compare(senha, hash));
 }
 
 export function abrirSessao(res) {

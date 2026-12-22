@@ -64,7 +64,13 @@ export const PADROES = {
     aviso_fogos:
       'Produto para maiores de 18 anos. Use em área aberta, longe de casas, árvores e fios. Nunca deixe criança manusear nem acender.',
   },
-  tema: { primaria: '#1C4FD8', secundaria: '#F5C518', fundo: '#0E1116' },
+  tema: {
+    primaria: '#1C4FD8',
+    secundaria: '#F5C518',
+    fundo: '#0E1116',
+    escurecer_fundo: 75, // % de escurecimento sobre a imagem de fundo (texto legível)
+    escurecer_cabecalho: 55,
+  },
   cupom: {
     ativo: true,
     codigo: 'FERIAS10',
@@ -74,6 +80,8 @@ export const PADROES = {
     botao: 'Quero o desconto',
     sucesso: 'Pronto! Mostre esse código no balcão:',
     sucesso_sem_codigo: 'Pronto! Recebemos seu contato. Logo a gente te chama no WhatsApp.',
+    popup: true,
+    popup_atraso: 0,
     consentimento: 'Ao enviar, você aceita receber novidades da loja pelo WhatsApp. Pode pedir para sair quando quiser.',
   },
   whatsapp: {
