@@ -14,29 +14,31 @@ a{color:inherit;text-decoration:none}
 img{max-width:100%;display:block}
 .container{width:min(1140px,100% - 2rem);margin-inline:auto}
 
-/* cabeçalho */
+/* cabeçalho — mais alto e com o logo em destaque */
 .cabecalho{
   position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);
   background:color-mix(in srgb,var(--fundo) 88%,transparent);
   border-bottom:1px solid var(--borda);
 }
-.cabecalho .interno{display:flex;align-items:center;gap:1rem;padding:.7rem 0;justify-content:space-between}
-.marca{display:flex;align-items:center;gap:.6rem;font-weight:800;letter-spacing:-.01em}
-.marca img{height:38px;width:38px;object-fit:contain;border-radius:8px}
+.cabecalho .interno{display:flex;align-items:center;gap:1rem;justify-content:space-between;
+  min-height:clamp(76px,8.4vw,128px);padding:.5rem 0}
+.marca{display:flex;align-items:center;flex-shrink:0}
+.marca img,.logo-vazio{height:clamp(58px,6.6vw,104px);width:auto;aspect-ratio:1;object-fit:contain;
+  filter:drop-shadow(0 3px 10px rgba(0,0,0,.45))}
+.logo-vazio{display:grid;place-items:center;border:2px dashed currentColor;border-radius:16px;
+  font-size:.75rem;font-weight:800;letter-spacing:.1em;opacity:.7;filter:none}
 .btn-zap{
-  background:var(--zap);color:#04210f;font-weight:700;padding:.55rem 1rem;
-  border-radius:999px;font-size:.9rem;white-space:nowrap;
+  background:var(--zap);color:#04210f;font-weight:800;padding:.7rem 1.2rem;
+  border-radius:999px;font-size:clamp(.85rem,1.3vw,1rem);white-space:nowrap;
+  box-shadow:0 4px 14px rgba(0,0,0,.35);
 }
 
-/* capa */
-.capa{position:relative;isolation:isolate;min-height:clamp(380px,62vh,560px);display:grid;align-items:end}
-.capa picture,.capa .fundo{position:absolute;inset:0;z-index:-2}
-.capa .fundo img{width:100%;height:100%;object-fit:cover}
-.capa::after{
-  content:"";position:absolute;inset:0;z-index:-1;
-  background:linear-gradient(180deg,rgba(14,17,22,.35) 0%,rgba(14,17,22,.75) 55%,var(--fundo) 100%);
-}
-.capa .texto{padding:3rem 0 2.5rem;max-width:34rem}
+/* capa: arte inteira em cima, texto embaixo */
+.capa{display:block}
+.capa-arte{display:block;width:100%;background:var(--fundo)}
+.capa-arte img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:center;
+  max-height:calc(100svh - clamp(76px,8.4vw,128px))}
+.capa .texto{padding:clamp(1.6rem,5vw,3rem) 0 clamp(1.6rem,4vw,2.5rem);max-width:40rem}
 .capa h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.05;margin:0 0 .7rem;letter-spacing:-.02em}
 .capa p{font-size:clamp(1rem,2.4vw,1.2rem);color:#d6dae1;margin:0 0 1.6rem}
 .selo{
@@ -162,11 +164,9 @@ img{max-width:100%;display:block}
 .fundo-site::after{content:"";position:absolute;inset:0;
   background:color-mix(in srgb,var(--fundo) var(--escurecer-fundo),transparent)}
 
-/* fundo do cabeçalho */
-.cabecalho.com-imagem{position:sticky;isolation:isolate;overflow:hidden;background:var(--fundo)}
-.cabecalho.com-imagem::before{content:"";position:absolute;inset:0;z-index:-1;
-  background:color-mix(in srgb,var(--fundo) var(--escurecer-cabecalho),transparent)}
-.cabecalho-fundo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+/* fundo do cabeçalho (foto ou GIF), sem película escura por cima */
+.cabecalho.com-imagem{isolation:isolate;overflow:hidden;background:var(--fundo);backdrop-filter:none}
+.cabecalho-fundo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-1}
 
 /* faixa atrás do título do catálogo */
 .titulo-catalogo.com-faixa{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;

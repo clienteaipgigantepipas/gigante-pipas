@@ -1,5 +1,6 @@
 import { imagemCheia } from '@/lib/api';
 
+/** Arte da capa inteira, sem nada por cima; o texto vem logo abaixo dela. */
 export default function Capa({ hero = {}, imagens = {}, temCaptura = true }) {
   const desktop = imagemCheia(imagens.hero);
   const mobile = imagemCheia(imagens.hero_mobile) ?? desktop;
@@ -7,9 +8,9 @@ export default function Capa({ hero = {}, imagens = {}, temCaptura = true }) {
   return (
     <section className="capa">
       {desktop ? (
-        <picture className="fundo">
+        <picture className="capa-arte">
           <source media="(max-width: 760px)" srcSet={mobile} />
-          <img src={desktop} alt="" fetchPriority="high" />
+          <img src={desktop} alt="" fetchPriority="high" width={1920} height={1080} />
         </picture>
       ) : null}
 
