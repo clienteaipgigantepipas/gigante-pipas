@@ -18,12 +18,15 @@ export const SLOTS = {
     recomendado: '1000 x 1000 px (quadrado 1:1). Fundo liso e claro, produto no centro, luz uniforme.',
   },
   logo: {
+    // sem vídeo: MP4 não tem fundo transparente
     w: 512, h: 512, fit: 'contain', animado: { w: 256, h: 256 },
     recomendado: `512 x 512 px (quadrado 1:1). PNG com fundo transparente. ${DICA_GIF}`,
   },
   cabecalho: {
     w: 1920, h: 160, fit: 'cover', animado: { w: 1440, h: 120 },
-    recomendado: `1920 x 160 px (faixa bem fina, 12:1). Fica atrás do nome e do botão do topo, escurecida. Use textura ou padrão, sem texto. ${DICA_GIF}`,
+    // folha de quadros: anima por CSS, então roda em qualquer celular (ver gerarFolha)
+    folha: { w: 1440, h: 120, maxQuadros: 80 },
+    recomendado: `1920 x 160 px (faixa bem fina, 12:1). Fica atrás do logo e do botão do topo, sem escurecer. No celular aparece só o meio: deixe o desenho principal no centro. ${DICA_GIF}`,
   },
   hero: {
     w: 1920, h: 1080, fit: 'cover', animado: { w: 1280, h: 720 },
@@ -52,6 +55,60 @@ const MAX_SAIDA_ANIMADA = 8 * 1024 * 1024;
 const MAX_QUADROS = 200;
 
 const erro = (msg, status = 400) => Object.assign(new Error(msg), { status });
+
+/**
+ * Monta uma "folha" com os quadros da animação lado a lado, numa imagem parada.
+ * O site troca o quadro por animação CSS. Motivo: Safari/Brave no celular podem
+ * não animar WebP/GIF e bloqueiam vídeo automático (economia de bateria, dados);
+ * animação CSS roda sempre.
+ */
+export async function gerarFolha(buffer, { w, h, maxQuadros }, meta) {
+  const total = meta.pages ?? 1;
+  const atrasos = Array.isArray(meta.delay) && meta.delay.length === total ? meta.delay : Array(total).fill(100);
+  const duracao = atrasos.reduce((s, d) => s + (d > 10 ? d : 100), 0);
+
+  const { data, info } = await sharp(buffer, { failOn: 'none', animated: true, limitInputPixels: false })
+    .resize({ width: w, height: h, fit: 'cover', position: 'centre' })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const alt = info.pageHeight ?? Math.round(info.height / total);
+  const tamQuadro = info.width * alt * 4;
+
+  // pega quadros espaçados por igual no tempo
+  const n = Math.min(total, maxQuadros);
+  const escolhidos = Array.from({ length: n }, (_, i) => Math.floor((i * total) / n));
+  const colunas = Math.max(1, Math.min(Math.floor(16000 / info.width), Math.ceil(Math.sqrt((n * alt) / info.width))));
+  const linhas = Math.ceil(n / colunas);
+
+  const partes = escolhidos.map((q, i) => ({
+    input: data.subarray(q * tamQuadro, (q + 1) * tamQuadro),
+    raw: { width: info.width, height: alt, channels: 4 },
+    left: (i % colunas) * info.width,
+    top: Math.floor(i / colunas) * alt,
+  }));
+  const bytes = await sharp({
+    create: { width: colunas * info.width, height: linhas * alt, channels: 4, background: '#000000' },
+    limitInputPixels: false,
+  })
+    .composite(partes)
+    .webp({ quality: 74, effort: 4 })
+    .toBuffer();
+
+  return { bytes, colunas, linhas, quadros: n, duracao_ms: Math.round(duracao), largura: info.width, altura: alt };
+}
+
+async function gravar(slot, mime, w, h, bytes) {
+  const hash = crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 16);
+  const existente = await q('SELECT id, hash FROM images WHERE hash = $1 LIMIT 1', [hash]);
+  if (existente.rows[0]) return existente.rows[0];
+  const { rows } = await q(
+    `INSERT INTO images (slot, mime, width, height, bytes, hash)
+     VALUES ($1, $2, $3, $4, $5, $6) RETURNING id, hash`,
+    [slot, mime, w, h, bytes, hash],
+  );
+  return rows[0];
+}
 
 /** Converte para WebP no tamanho do slot e grava no banco. Devolve a linha. */
 export async function processarEGravar(buffer, slot) {
@@ -96,17 +153,21 @@ export async function processarEGravar(buffer, slot) {
     throw erro('A animação ficou pesada demais para o site. Use um GIF mais curto ou com menos movimento.', 413);
   }
 
-  const hash = crypto.createHash('sha256').update(saida).digest('hex').slice(0, 16);
+  const img = await gravar(slot, 'image/webp', w, h, saida);
 
-  const existente = await q('SELECT id, hash FROM images WHERE hash = $1 LIMIT 1', [hash]);
-  if (existente.rows[0]) return { ...existente.rows[0], animado: animar };
-
-  const { rows } = await q(
-    `INSERT INTO images (slot, mime, width, height, bytes, hash)
-     VALUES ($1, 'image/webp', $2, $3, $4, $5) RETURNING id, hash`,
-    [slot, w, h, saida, hash],
-  );
-  return { ...rows[0], animado: animar };
+  let folha = null;
+  if (animar && spec.folha) {
+    const f = await gerarFolha(buffer, spec.folha, meta).catch((e) => {
+      console.error('[folha] falhou, fica só a animação WebP:', e.message);
+      return null;
+    });
+    if (f) {
+      const { bytes, ...dados } = f;
+      const gravada = await gravar(slot, 'image/webp', dados.colunas * dados.largura, dados.linhas * dados.altura, bytes);
+      folha = { ...dados, url: urlDaImagem(gravada.id, gravada.hash) };
+    }
+  }
+  return { ...img, animado: animar, folha };
 }
 
 export function urlDaImagem(id, hash) {

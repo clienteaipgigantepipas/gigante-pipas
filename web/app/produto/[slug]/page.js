@@ -10,7 +10,8 @@ import PopupCaptura from '@/components/PopupCaptura';
 import FundoSite from '@/components/FundoSite';
 import Rodape from '@/components/Rodape';
 
-export const revalidate = 60;
+// sempre busca na hora: o que o painel salva aparece no próximo carregamento
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;

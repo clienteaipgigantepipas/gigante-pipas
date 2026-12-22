@@ -8,7 +8,8 @@ import PopupCaptura from '@/components/PopupCaptura';
 import FundoSite from '@/components/FundoSite';
 import Rodape from '@/components/Rodape';
 
-export const revalidate = 60;
+// sempre busca na hora: o que o painel salva aparece no próximo carregamento
+export const dynamic = 'force-dynamic';
 
 // usado só se a API estiver fora do ar
 const ZAP_RESERVA = (process.env.NEXT_PUBLIC_WHATSAPP_RESERVA ?? '5511972488192').replace(/\D/g, '');

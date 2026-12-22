@@ -1,13 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import FormCaptura, { CHAVE_ENVIADO } from '@/components/FormCaptura';
-
-const CHAVE_FECHADO = 'gp_popup_fechado';
+import FormCaptura from '@/components/FormCaptura';
 
 /**
- * Pop-up de captura que abre ao entrar no site.
- * Não volta a abrir para quem já deixou o contato, nem na mesma visita depois de fechado.
+ * Pop-up de captura: abre em TODO carregamento da página (entrar, refresh, voltar pelo histórico).
+ * Fechar só esconde até o próximo carregamento.
  */
 export default function PopupCaptura({ cupom = {}, origem = null }) {
   const [aberto, setAberto] = useState(false);
@@ -17,16 +15,21 @@ export default function PopupCaptura({ cupom = {}, origem = null }) {
 
   useEffect(() => {
     if (!ligado) return;
-    // ?popup na URL força abrir (para o lojista testar), ignorando o que o navegador lembra
-    const forcar = new URLSearchParams(window.location.search).has('popup');
-    if (!forcar) {
-      try {
-        if (localStorage.getItem(CHAVE_ENVIADO) || sessionStorage.getItem(CHAVE_FECHADO)) return;
-      } catch {}
-    }
-    const atraso = Math.max(0, Number(cupom.popup_atraso) || 0) * 1000;
-    const t = setTimeout(() => setAberto(true), atraso);
-    return () => clearTimeout(t);
+    const atraso = Math.min(60, Math.max(0, Number(cupom.popup_atraso) || 0)) * 1000;
+    let t;
+    const abrir = () => {
+      clearTimeout(t);
+      t = setTimeout(() => { setEnviado(false); setAberto(true); }, atraso);
+    };
+    abrir();
+    // Safari/Chrome do celular às vezes "restauram" a página do cache ao voltar ou recarregar,
+    // sem rodar o código de novo: reabre também nesse caso
+    const aoMostrar = (e) => e.persisted && abrir();
+    window.addEventListener('pageshow', aoMostrar);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener('pageshow', aoMostrar);
+    };
   }, [ligado, cupom.popup_atraso]);
 
   useEffect(() => {
@@ -43,7 +46,6 @@ export default function PopupCaptura({ cupom = {}, origem = null }) {
 
   function fechar() {
     setAberto(false);
-    try { sessionStorage.setItem(CHAVE_FECHADO, '1'); } catch {}
   }
 
   if (!ligado || !aberto) return null;

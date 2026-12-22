@@ -1,15 +1,15 @@
 export const API = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3333').replace(/\/$/, '');
 
-/** Os dados da home. Revalida a cada minuto para o painel refletir rápido. */
+/** Os dados da home, sempre frescos (sem cache) para o painel refletir na hora. */
 export async function buscarSite() {
-  const r = await fetch(`${API}/api/site`, { next: { revalidate: 60 } });
+  const r = await fetch(`${API}/api/site`, { cache: 'no-store' });
   if (!r.ok) throw new Error('Não consegui carregar o catálogo.');
   return r.json();
 }
 
 export async function buscarProduto(slug) {
   const r = await fetch(`${API}/api/produtos/${encodeURIComponent(slug)}`, {
-    next: { revalidate: 60 },
+    cache: 'no-store',
   });
   if (r.status === 404) return null;
   if (!r.ok) throw new Error('Não consegui carregar o produto.');

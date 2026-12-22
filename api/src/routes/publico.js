@@ -58,7 +58,8 @@ publico.get('/site', async (_req, res, next) => {
       `${SELECT_PRODUTO} WHERE p.ativo = true GROUP BY p.id ORDER BY p.destaque DESC, p.ordem, p.nome`,
     );
 
-    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=600');
+    // sem cache: o que o painel salva aparece no próximo carregamento
+    res.set('Cache-Control', 'no-store');
     res.json({
       loja,
       hero,
@@ -82,7 +83,7 @@ publico.get('/produtos/:slug', async (req, res, next) => {
       [req.params.slug],
     );
     if (!rows[0]) return res.status(404).json({ erro: 'Produto não encontrado.' });
-    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=600');
+    res.set('Cache-Control', 'no-store');
     res.json(montarProduto(rows[0]));
   } catch (e) {
     next(e);

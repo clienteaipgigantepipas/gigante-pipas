@@ -265,7 +265,10 @@ admin.post('/imagens/:slot', exigeAdmin, upload.single('foto'), async (req, res,
     const img = await processarEGravar(req.file.buffer, slot);
     const url = urlDaImagem(img.id, img.hash);
     const atual = await getSetting('imagens', {});
-    await setSetting('imagens', { ...atual, [slot]: url });
+    const novo = { ...atual, [slot]: url };
+    if (img.folha) novo[`${slot}_folha`] = img.folha;
+    else delete novo[`${slot}_folha`];
+    await setSetting('imagens', novo);
     res.json({ ok: true, slot, url, animado: img.animado });
   } catch (e) {
     next(e);
@@ -276,6 +279,7 @@ admin.delete('/imagens/:slot', exigeAdmin, async (req, res, next) => {
   try {
     const atual = await getSetting('imagens', {});
     delete atual[req.params.slot];
+    delete atual[`${req.params.slot}_folha`];
     await setSetting('imagens', atual);
     res.json({ ok: true });
   } catch (e) {

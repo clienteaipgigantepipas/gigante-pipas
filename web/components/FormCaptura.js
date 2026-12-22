@@ -46,7 +46,7 @@ export default function FormCaptura({ cupom = {}, origem = null, Titulo = 'h2', 
       if (!r.ok) throw new Error(corpo.erro ?? 'Não consegui enviar. Tente de novo.');
       setResposta(corpo);
       setEstado('pronto');
-      try { localStorage.setItem(CHAVE_ENVIADO, '1'); } catch {}
+      try { localStorage.setItem(CHAVE_ENVIADO, String(Date.now())); } catch {}
       aoEnviar?.(corpo);
     } catch (e) {
       setResposta({ erro: e.message === 'Failed to fetch' ? 'Sem conexão. Tente de novo.' : e.message });
