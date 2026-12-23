@@ -181,6 +181,19 @@
   <!-- ------------------------------------------------------ CONTATOS -->
   <section id="painel-contatos" class="painel" hidden>
     <div class="barra">
+      <h2>Quem fechou o pop-up</h2>
+      <select id="popup-dias" aria-label="Período" style="width:auto">
+        <option value="7">7 dias</option>
+        <option value="14" selected>14 dias</option>
+        <option value="30">30 dias</option>
+        <option value="90">90 dias</option>
+      </select>
+    </div>
+    <p class="dica">Conta cada vez que alguém fecha o pop-up de cadastro. Atualiza sozinho a cada 15 segundos.
+      <span id="popup-atualizado"></span></p>
+    <div id="tabela-popup" class="tabela"></div>
+
+    <div class="barra" style="margin-top:1.6rem">
       <h2>Contatos capturados</h2>
       <a id="baixar-csv" class="primario" href="/api/admin/leads.csv">Baixar planilha</a>
     </div>

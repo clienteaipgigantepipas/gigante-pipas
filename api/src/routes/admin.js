@@ -287,6 +287,40 @@ admin.delete('/imagens/:slot', exigeAdmin, async (req, res, next) => {
   }
 });
 
+/* ------------------------------------------------------ pop-up fechado */
+
+/** Quantas pessoas fecharam o pop-up, por dia (horário de Brasília), nos últimos `dias`. */
+admin.get('/popup/fechamentos', exigeAdmin, async (req, res, next) => {
+  try {
+    const dias = Math.min(90, Math.max(1, Number.parseInt(req.query.dias, 10) || 14));
+    const { rows } = await q(
+      `SELECT to_char(date_trunc('day', created_at AT TIME ZONE 'America/Sao_Paulo'), 'YYYY-MM-DD') AS dia,
+              count(*) FILTER (WHERE como = 'x')::int         AS x,
+              count(*) FILTER (WHERE como = 'agora_nao')::int AS agora_nao,
+              count(*) FILTER (WHERE como = 'fora')::int      AS fora,
+              count(*) FILTER (WHERE enviado)::int            AS depois_de_cadastrar,
+              count(*)::int                                   AS total
+         FROM popup_fechamentos
+        WHERE created_at >= (date_trunc('day', now() AT TIME ZONE 'America/Sao_Paulo') - ($1::int - 1) * interval '1 day')
+                            AT TIME ZONE 'America/Sao_Paulo'
+        GROUP BY 1
+        ORDER BY 1 DESC`,
+      [dias],
+    );
+    const soma = (k) => rows.reduce((s, r) => s + r[k], 0);
+    res.set('Cache-Control', 'no-store');
+    res.json({
+      dias,
+      linhas: rows,
+      totais: { x: soma('x'), agora_nao: soma('agora_nao'), fora: soma('fora'),
+        depois_de_cadastrar: soma('depois_de_cadastrar'), total: soma('total') },
+      atualizado_em: new Date().toISOString(),
+    });
+  } catch (e) {
+    next(e);
+  }
+});
+
 /* -------------------------------------------------------------- leads */
 
 admin.get('/leads', exigeAdmin, async (_req, res, next) => {

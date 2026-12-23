@@ -136,3 +136,27 @@ publico.post('/leads', limiteLeads, async (req, res, next) => {
     next(e);
   }
 });
+
+// fechar o pop-up é barato e frequente: limite folgado, só para segurar robô
+const limitePopup = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  max: 40,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { erro: 'Muitas tentativas.' },
+});
+const JEITOS_DE_FECHAR = new Set(['x', 'agora_nao', 'fora']);
+
+/** Conta quem fechou o pop-up de captura (sem guardar nada da pessoa). */
+publico.post('/popup/fechou', limitePopup, async (req, res, next) => {
+  try {
+    const { como, enviado, origem } = req.body ?? {};
+    if (!JEITOS_DE_FECHAR.has(como)) return res.status(400).json({ erro: 'Dados inválidos.' });
+    await q('INSERT INTO popup_fechamentos (como, enviado, origem) VALUES ($1, $2, $3)', [
+      como, enviado === true, String(origem ?? '').slice(0, 120) || null,
+    ]);
+    res.json({ ok: true });
+  } catch (e) {
+    next(e);
+  }
+});

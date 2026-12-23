@@ -52,3 +52,13 @@ CREATE TABLE IF NOT EXISTS leads (
   UNIQUE (whatsapp)
 );
 CREATE INDEX IF NOT EXISTS leads_created_idx ON leads (created_at DESC);
+
+-- cada vez que alguém fecha o pop-up de captura (sem dado pessoal)
+CREATE TABLE IF NOT EXISTS popup_fechamentos (
+  id          BIGSERIAL PRIMARY KEY,
+  como        TEXT NOT NULL,               -- 'x' | 'agora_nao' | 'fora' (clicou fora ou Esc)
+  enviado     BOOLEAN NOT NULL DEFAULT false, -- já tinha se cadastrado antes de fechar
+  origem      TEXT,                        -- slug do produto, ou null na home
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS popup_fechamentos_created_idx ON popup_fechamentos (created_at DESC);

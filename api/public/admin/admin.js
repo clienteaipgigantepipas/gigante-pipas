@@ -70,6 +70,7 @@ document.querySelectorAll('.aba').forEach((botao) => {
     }
     const falhou = (e) => e.message !== 'Sessão expirada.' && avisar(e.message, 'ruim');
     if (botao.dataset.aba === 'contatos') carregarContatos().catch(falhou);
+    if (botao.dataset.aba === 'contatos') ligarAutoPopup(); else desligarAutoPopup();
     if (botao.dataset.aba === 'identidade') carregarIdentidade().catch(falhou);
   });
 });
@@ -499,6 +500,67 @@ async function carregarContatos() {
   tabela.append(corpo);
   area.replaceChildren(tabela);
 }
+
+/* ------------------------------------------------------ pop-up fechado */
+
+const SEGUNDOS_AUTO = 15;
+const avisarFalha = (e) => e.message !== 'Sessão expirada.' && avisar(e.message, 'ruim');
+let timerPopup = null;
+
+async function carregarPopup() {
+  const dias = $('#popup-dias').value;
+  const { linhas, totais, atualizado_em } = await chamar(`/popup/fechamentos?dias=${dias}`);
+  $('#popup-atualizado').textContent = `Última atualização: ${new Date(atualizado_em).toLocaleTimeString('pt-BR')}.`;
+
+  const area = $('#tabela-popup');
+  if (!linhas.length) {
+    area.innerHTML = '<p class="dica" style="padding:1rem">Ninguém fechou o pop-up nesse período.</p>';
+    return;
+  }
+
+  const tabela = document.createElement('table');
+  tabela.innerHTML =
+    '<thead><tr><th>Dia</th><th>No X</th><th>"Agora não"</th><th>Fora / Esc</th>' +
+    '<th>Já tinham se cadastrado</th><th>Total</th></tr></thead>';
+  const corpo = document.createElement('tbody');
+  const linha = (rotulo, r, forte = false) => {
+    const tr = document.createElement('tr');
+    for (const v of [rotulo, r.x, r.agora_nao, r.fora, r.depois_de_cadastrar, r.total]) {
+      const td = document.createElement('td');
+      td.textContent = String(v);
+      if (forte) td.style.fontWeight = '700';
+      tr.append(td);
+    }
+    corpo.append(tr);
+  };
+  for (const r of linhas) {
+    const [a, m, d] = r.dia.split('-');
+    linha(`${d}/${m}/${a.slice(2)}`, r);
+  }
+  linha(`Total (${dias} dias)`, totais, true);
+  tabela.append(corpo);
+  area.replaceChildren(tabela);
+}
+
+// só atualiza com a aba Contatos aberta e a página visível (não gasta banco à toa)
+function ligarAutoPopup() {
+  desligarAutoPopup();
+  const tick = () => {
+    if (document.visibilityState === 'visible' && !$('#painel-contatos').hidden) {
+      carregarPopup().catch(() => {}); // falha passageira: tenta de novo no próximo tick
+    }
+  };
+  carregarPopup().catch(avisarFalha);
+  timerPopup = setInterval(tick, SEGUNDOS_AUTO * 1000);
+}
+function desligarAutoPopup() {
+  clearInterval(timerPopup);
+  timerPopup = null;
+}
+$('#popup-dias').addEventListener('change', () => carregarPopup().catch(avisarFalha));
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && timerPopup) carregarPopup().catch(() => {});
+});
 
 /* ---------------------------------------------------------------- start */
 
